@@ -191,8 +191,8 @@ export function App() {
     [activeReport.id],
   )
 
-  // Live pagination & metrics synced across StatusBar, TOC, Body Pages, PDF, and DOCX
-  const { bodyPages, tocEntries, totalPages } = useMemo(
+  // Live pagination & metrics synced across StatusBar, TOC, Body Pages, and PDF export
+  const { bodyPages, continuousBlocks, tocEntries, totalPages } = useMemo(
     () =>
       paginateAcademicReport(
         activeContent,
@@ -626,6 +626,7 @@ export function App() {
             fontDensity={activeReport.fontDensity}
             onFontDensityChange={handleFontDensityChange}
             bodyPages={bodyPages}
+            continuousBlocks={continuousBlocks}
             tocEntries={tocEntries}
             totalPages={totalPages}
             fallbackTitle={samplePack.sampleTitle}

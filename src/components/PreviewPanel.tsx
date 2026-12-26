@@ -24,8 +24,12 @@ import {
   type ReportLanguage,
   type UniversityPresets,
 } from '../types/report'
-import type { PaginatedBodyPage, TocEntry } from '../utils/reportPaginator'
-import { BodyPageSheet } from './BodyPageSheet'
+import type {
+  PaginatedBodyPage,
+  RenderBlock,
+  TocEntry,
+} from '../utils/reportPaginator'
+import { BodyPageSheet, ContinuousPrintBody } from './BodyPageSheet'
 import { CoverPageSheet } from './CoverPageSheet'
 import { MobileReportView } from './MobileReportView'
 import { ReportLanguagePill } from './ReportLanguagePill'
@@ -41,6 +45,7 @@ interface PreviewPanelProps {
   fontDensity: FontDensity
   onFontDensityChange: (density: FontDensity) => void
   bodyPages: PaginatedBodyPage[]
+  continuousBlocks: RenderBlock[]
   tocEntries: TocEntry[]
   totalPages: number
   fallbackTitle: string
@@ -67,6 +72,7 @@ export function PreviewPanel({
   fontDensity,
   onFontDensityChange,
   bodyPages,
+  continuousBlocks,
   tocEntries,
   totalPages,
   fallbackTitle,
@@ -156,10 +162,29 @@ export function PreviewPanel({
     setManualScale(next)
   }
 
+  // Discrete screen A4 sheets (Cover + TOC + paginated body pages) for html2canvas/jsPDF export
   const collectA4Elements = (): HTMLElement[] => {
     const root = a4SourceRootRef.current
     if (!root) return []
-    return Array.from(root.querySelectorAll<HTMLElement>('.a4-page'))
+    return Array.from(
+      root.querySelectorAll<HTMLElement>(
+        '.a4-page:not(.print-continuous-body)',
+      ),
+    )
+  }
+
+  // Unsplit continuous print elements (Cover + TOC + single continuous body) for native Vector Print
+  const collectVectorPrintElements = (): HTMLElement[] => {
+    const root = a4SourceRootRef.current
+    if (!root) return []
+    const cover = root.querySelector<HTMLElement>('.a4-page.cover-page')
+    const toc = root.querySelector<HTMLElement>('.a4-page.toc-page')
+    const continuousBody = root.querySelector<HTMLElement>(
+      '.a4-page.print-continuous-body',
+    )
+    return [cover, toc, continuousBody].filter(
+      (el): el is HTMLElement => el !== null,
+    )
   }
 
   const handleExportPdf = async () => {
@@ -187,9 +212,9 @@ export function PreviewPanel({
   const handleVectorPrint = async () => {
     setExportError(null)
     try {
-      const pageEls = collectA4Elements()
+      const printEls = collectVectorPrintElements()
       const { openVectorPrintView } = await import('../utils/pdfExporter')
-      openVectorPrintView(pageEls, effectiveTitle, reportLang)
+      openVectorPrintView(printEls, effectiveTitle, reportLang)
     } catch (err) {
       const detail = err instanceof Error ? err.message : String(err)
       setExportError(`${t.preview.pdfExportErrorPrefix} ${detail}`)
@@ -201,8 +226,9 @@ export function PreviewPanel({
     pageNumber: number,
     subtitle: string,
     sheet: React.ReactNode,
+    extraSlotClass = '',
   ) => (
-    <div key={key} className="scaled-page-slot">
+    <div key={key} className={`scaled-page-slot ${extraSlotClass}`.trim()}>
       {/* Compact Page Badge Above Sheet */}
       <div
         className="no-print mx-auto mb-2 flex items-center justify-between gap-2 px-0.5"
@@ -312,8 +338,20 @@ export function PreviewPanel({
             department={effectiveDepartment}
             rt={rt}
           />,
+          'screen-body-slot',
         ),
       )}
+
+      {/* Unsplit continuous block-level body used ONLY during native print & Vector PDF export */}
+      <div className="print-only-continuous-body">
+        <ContinuousPrintBody
+          blocks={continuousBlocks}
+          language={reportLang}
+          interiorTheme={interiorTheme}
+          fontDensity={fontDensity}
+          rt={rt}
+        />
+      </div>
     </>
   )
 
@@ -705,14 +743,14 @@ export function PreviewPanel({
             submissionDate={reportInfo.submissionDate}
             showSubmissionDate={reportInfo.showSubmissionDate}
             tocEntries={tocEntries}
-            bodyPages={bodyPages}
+            continuousBlocks={continuousBlocks}
             rt={rt}
           />
 
           <div
             ref={a4SourceRootRef}
             aria-hidden="true"
-            className="pointer-events-none fixed top-0 -left-[12000px] -z-10"
+            className="print-source-host pointer-events-none fixed top-0 -left-[12000px] -z-10"
           >
             {allA4Sheets}
           </div>

@@ -132,14 +132,15 @@ export async function exportA4PagesToPdf(
 
 /**
  * Secondary Vector Print helper: opens a clean standalone printable HTML Blob in a new tab
- * (with fallback to window.print() if popups are blocked).
+ * using the unsplit continuous body flow so Chromium paginates cleanly with zero flex/grid
+ * blockers, zero fixed content heights, and zero detached headings.
  */
 export function openVectorPrintView(
-  pageElements: HTMLElement[],
+  printElements: HTMLElement[],
   reportTitle: string,
   language: ReportLanguage,
 ): void {
-  if (pageElements.length === 0) {
+  if (printElements.length === 0) {
     window.print()
     return
   }
@@ -162,7 +163,7 @@ export function openVectorPrintView(
       }
     })
 
-    const pagesHtml = pageElements
+    const pagesHtml = printElements
       .map((el) => {
         const clone = el.cloneNode(true) as HTMLElement
         clone.style.margin = '0 auto 16px auto'
@@ -184,42 +185,71 @@ export function openVectorPrintView(
     <title>${safeTitle}</title>
     ${styleFragments.join('\n    ')}
     <style>
-      body { margin: 0; padding: 16px; background: #e5e7eb; }
+      body { margin: 0; padding: 16px; background: #e5e7eb; display: block; overflow: visible; }
+      .print-continuous-body {
+        display: block;
+        width: 210mm;
+        min-width: 210mm;
+        height: auto;
+        min-height: 0;
+        padding: 22mm 20mm;
+        overflow: visible;
+      }
       @page { size: A4 portrait; margin: 22mm 20mm; }
       @page cover { size: A4 portrait; margin: 0; }
       @page toc { size: A4 portrait; margin: 0; }
       @media print {
         * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-        body { margin: 0 !important; padding: 0 !important; background: #ffffff !important; }
+        html, body {
+          display: block !important;
+          overflow: visible !important;
+          height: auto !important;
+          min-height: 0 !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          background: #ffffff !important;
+          width: auto !important;
+        }
         .a4-page.cover-page {
           page: cover;
+          display: flex !important;
+          flex-direction: column !important;
+          justify-content: space-between !important;
           width: 210mm !important;
           min-width: 210mm !important;
           height: 297mm !important;
+          min-height: 297mm !important;
           padding: 26mm 24mm !important;
           margin: 0 !important;
           box-shadow: none !important;
+          overflow: hidden !important;
           break-after: page !important;
           page-break-after: always !important;
         }
         .a4-page.toc-page {
           page: toc;
+          display: block !important;
+          overflow: visible !important;
           width: 210mm !important;
-          min-width: 210mm !important;
+          min-width: 0 !important;
           height: auto !important;
-          min-height: 297mm !important;
+          min-height: 0 !important;
           padding: 22mm 20mm !important;
           margin: 0 !important;
           box-shadow: none !important;
-          overflow: visible !important;
           break-after: page !important;
           page-break-after: always !important;
         }
-        .a4-page.body-page {
+        .a4-page.toc-page .interior-running-footer {
+          display: none !important;
+        }
+        .a4-page.body-page,
+        .print-continuous-body {
           width: 100% !important;
           min-width: 0 !important;
           height: auto !important;
           min-height: 0 !important;
+          max-height: none !important;
           padding: 0 !important;
           margin: 0 !important;
           display: block !important;
@@ -235,14 +265,24 @@ export function openVectorPrintView(
           display: none !important;
         }
         .report-body-content {
+          display: block !important;
           overflow: visible !important;
+          height: auto !important;
+          min-height: 0 !important;
           padding: 0 !important;
+          margin: 0 !important;
           break-inside: auto !important;
           page-break-inside: auto !important;
         }
         h1, h2, h3, h4, .report-h1, .report-h2, .report-references-heading, .section-title {
           break-after: avoid !important;
           page-break-after: avoid !important;
+        }
+        .heading-keep-with-next {
+          display: block !important;
+          overflow: visible !important;
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
         }
         p, .report-paragraph, .report-reference-item {
           orphans: 3 !important;
@@ -252,9 +292,20 @@ export function openVectorPrintView(
           break-inside: avoid !important;
           page-break-inside: avoid !important;
         }
-        .report-table-wrap, .report-table, .report-list, .report-code-block {
+        .report-table-wrap, .report-list, .report-code-block {
+          display: block !important;
+          overflow: visible !important;
           break-inside: auto !important;
           page-break-inside: auto !important;
+        }
+        .report-table {
+          display: table !important;
+          overflow: visible !important;
+          break-inside: auto !important;
+          page-break-inside: auto !important;
+        }
+        .report-table thead {
+          display: table-header-group !important;
         }
       }
     </style>

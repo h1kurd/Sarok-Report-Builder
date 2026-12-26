@@ -1,7 +1,6 @@
 import type { ReportDictionary } from '../i18n/dictionary'
 import type { InteriorTheme, ReportLanguage } from '../types/report'
 import type {
-  PaginatedBodyPage,
   RenderBlock,
   TocEntry,
 } from '../utils/reportPaginator'
@@ -23,7 +22,7 @@ interface MobileReportViewProps {
   submissionDate: string
   showSubmissionDate: boolean
   tocEntries: TocEntry[]
-  bodyPages: PaginatedBodyPage[]
+  continuousBlocks: RenderBlock[]
   rt: ReportDictionary
 }
 
@@ -44,7 +43,7 @@ export function MobileReportView({
   submissionDate,
   showSubmissionDate,
   tocEntries,
-  bodyPages,
+  continuousBlocks,
   rt,
 }: MobileReportViewProps) {
   const dir = language === 'ar' ? 'rtl' : 'ltr'
@@ -57,7 +56,7 @@ export function MobileReportView({
       ? rt.coverPreparedByPlural
       : rt.coverPreparedBySingular
 
-  const allBlocks: RenderBlock[] = bodyPages.flatMap((page) => page.blocks)
+  const allBlocks: RenderBlock[] = continuousBlocks
 
   return (
     <div
@@ -65,7 +64,7 @@ export function MobileReportView({
       dir={dir}
       lang={language}
       data-interior-theme={interiorTheme}
-      className={`mobile-interior-scope space-y-4 ${interiorFontClass}`}
+      className={`no-print mobile-interior-scope space-y-4 ${interiorFontClass}`}
     >
       {/* Isolated Pure-White Fluid Cover Summary Card */}
       <article

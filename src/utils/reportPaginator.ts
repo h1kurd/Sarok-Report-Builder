@@ -41,12 +41,13 @@ export interface PaginatedBodyPage {
 
 export interface PaginatedReport {
   bodyPages: PaginatedBodyPage[]
+  continuousBlocks: RenderBlock[]
   tocEntries: TocEntry[]
   totalPages: number
 }
 
-// Usable interior body budget in pt for A4 (841.9pt) - 44mm margins (124.7pt) - header/footer (~78pt) ≈ 639pt
-const MAX_PAGE_HEIGHT = 624
+// Usable interior body budget in pt for A4 (841.9pt) - 44mm margins (124.7pt) - header/footer (~41pt) - body padding (~12pt) ≈ 664pt
+const MAX_PAGE_HEIGHT = 648
 
 function estimateTextLines(text: string, charsPerLine: number): number {
   const lines = text.split('\n')
@@ -58,8 +59,8 @@ function estimateTextLines(text: string, charsPerLine: number): number {
 }
 
 function getCharsPerLine(language: ReportLanguage, densityScale: number): number {
-  const baseChars = language === 'ar' ? 68 : 78
-  return Math.max(38, Math.round(baseChars / densityScale))
+  const baseChars = language === 'ar' ? 74 : 82
+  return Math.max(40, Math.round(baseChars / densityScale))
 }
 
 function getBodyLinePt(language: ReportLanguage): number {
@@ -80,7 +81,7 @@ function estimateTableRowHeight(
     1,
     ...row.map((cell) => estimateTextLines(cell, cellChars)),
   )
-  return (10 + maxLines * tableLinePt) * densityScale
+  return (9.5 + maxLines * tableLinePt) * densityScale
 }
 
 function estimateBlockHeight(
@@ -95,23 +96,23 @@ function estimateBlockHeight(
   let raw = 0
   switch (block.kind) {
     case 'h1':
-      raw = 19 + estimateTextLines(block.text, Math.round(48 / densityScale)) * 21.5
+      raw = 14 + estimateTextLines(block.text, Math.round(50 / densityScale)) * 21.5
       break
     case 'h2':
-      raw = 15 + estimateTextLines(block.text, Math.round(56 / densityScale)) * 18.5
+      raw = 11.5 + estimateTextLines(block.text, Math.round(58 / densityScale)) * 18.5
       break
     case 'paragraph': {
       const lines = estimateTextLines(
         block.text,
         block.callout ? charsPerLine - 8 : charsPerLine,
       )
-      raw = (block.callout ? 22 : 11) + lines * bodyLinePt
+      raw = (block.callout ? 19 : 8.5) + lines * bodyLinePt
       break
     }
     case 'list': {
-      raw = 10
+      raw = 8
       for (const item of block.items) {
-        raw += 3.5 + estimateTextLines(item, charsPerLine - 6) * bodyLinePt
+        raw += 3 + estimateTextLines(item, charsPerLine - 6) * bodyLinePt
       }
       break
     }
@@ -120,26 +121,26 @@ function estimateBlockHeight(
         1,
         block.headers.length || block.rows[0]?.length || 1,
       )
-      let total = 34 * densityScale
+      let total = 32 * densityScale
       for (const row of block.rows) {
         total += estimateTableRowHeight(row, colCount, language, densityScale)
       }
-      return total + 10 * densityScale
+      return total + 8 * densityScale
     }
     case 'code': {
       const codeFontPt = isAr ? 10.5 : 10
       const codeLines = block.content.split('\n').length
-      raw = 36 + Math.min(codeLines, 30) * (codeFontPt * 1.45)
+      raw = 30 + Math.min(codeLines, 32) * (codeFontPt * 1.45)
       break
     }
     case 'image':
-      return 225
+      return 218
     case 'referencesHeading':
-      raw = 34
+      raw = 30
       break
     case 'referenceItem':
       raw =
-        7 +
+        6 +
         estimateTextLines(block.text, charsPerLine - 4) *
           (11 * (isAr ? 1.65 : 1.5))
       break
@@ -154,6 +155,64 @@ function isHeadingBlock(block: RenderBlock): boolean {
     block.kind === 'h2' ||
     block.kind === 'referencesHeading'
   )
+}
+
+/**
+ * Exact minimum height required to keep a heading attached to at least the first
+ * unbreakable unit (or first splittable chunk) of the following block.
+ * Prevents headings like 2.2, 3.2, 3.3 from staying at the bottom of a page when
+ * the following paragraph/table/list cannot be split and moves to the next page.
+ */
+function getMinimumAnchorHeight(
+  block: RenderBlock,
+  language: ReportLanguage,
+  densityScale: number,
+): number {
+  const fullHeight = estimateBlockHeight(block, language, densityScale)
+  const charsPerLine = getCharsPerLine(language, densityScale)
+  const bodyLinePt = getBodyLinePt(language)
+
+  switch (block.kind) {
+    case 'paragraph': {
+      if (block.callout) return fullHeight
+      const totalLines = estimateTextLines(block.text, charsPerLine)
+      // Paragraphs under 6 lines are kept whole; require their full height alongside the heading
+      if (totalLines < 6) return fullHeight
+      // Long splittable paragraphs require at least 3 orphan lines + margin
+      return Math.min(fullHeight, (3 * bodyLinePt + 12) * densityScale)
+    }
+    case 'table': {
+      if (block.rows.length < 3) return fullHeight
+      const colCount = Math.max(
+        1,
+        block.headers.length || block.rows[0]?.length || 1,
+      )
+      const minRows =
+        40 * densityScale +
+        estimateTableRowHeight(block.rows[0], colCount, language, densityScale) +
+        estimateTableRowHeight(block.rows[1], colCount, language, densityScale)
+      return Math.min(fullHeight, minRows)
+    }
+    case 'list': {
+      if (block.items.length < 3) return fullHeight
+      const firstTwo =
+        (10 +
+          3 +
+          estimateTextLines(block.items[0], charsPerLine - 6) * bodyLinePt +
+          3 +
+          estimateTextLines(block.items[1], charsPerLine - 6) * bodyLinePt) *
+        densityScale
+      return Math.min(fullHeight, firstTwo)
+    }
+    case 'code': {
+      const codeLines = block.content.split('\n').length
+      if (codeLines < 8) return fullHeight
+      const codeFontPt = language === 'ar' ? 10.5 : 10
+      return Math.min(fullHeight, (32 + 4 * codeFontPt * 1.45) * densityScale)
+    }
+    default:
+      return fullHeight
+  }
 }
 
 /**
@@ -176,12 +235,12 @@ function trySplitParagraph(
   const totalLines = estimateTextLines(block.text, charsPerLine)
   if (totalLines < 6) return null
 
-  const usableLines = Math.floor((remainingHeight - 12 * densityScale) / lineHeight)
+  const usableLines = Math.floor((remainingHeight - 10 * densityScale) / lineHeight)
   if (usableLines < 3 || totalLines - usableLines < 3) return null
 
   const targetCharIdx = Math.min(
     block.text.length - 1,
-    Math.floor(usableLines * charsPerLine * 0.94),
+    Math.floor(usableLines * charsPerLine * 0.96),
   )
 
   // Find clean word boundary before targetCharIdx
@@ -218,7 +277,7 @@ function trySplitTable(
     1,
     block.headers.length || block.rows[0]?.length || 1,
   )
-  let used = 44 * densityScale
+  let used = 40 * densityScale
   let splitRowIdx = 0
 
   for (let i = 0; i < block.rows.length; i += 1) {
@@ -257,12 +316,12 @@ function trySplitList(
   if (block.items.length < 3) return null
   const charsPerLine = getCharsPerLine(language, densityScale)
   const bodyLinePt = getBodyLinePt(language)
-  let used = 12 * densityScale
+  let used = 10 * densityScale
   let splitIdx = 0
 
   for (let i = 0; i < block.items.length; i += 1) {
     const itemH =
-      (3.5 + estimateTextLines(block.items[i], charsPerLine - 6) * bodyLinePt) *
+      (3 + estimateTextLines(block.items[i], charsPerLine - 6) * bodyLinePt) *
       densityScale
     if (used + itemH > remainingHeight) break
     used += itemH
@@ -278,19 +337,49 @@ function trySplitList(
 }
 
 /**
- * Converts unified ReportDocumentContent + uploaded optional images into
- * discrete A4 body pages starting at Page 3, with 100% synchronized TOC page numbers.
- * Prevents orphaned headings (including cascading h1 -> h2 -> body) and splits
- * oversized paragraphs, lists, and tables evenly to eliminate bottom whitespace gaps.
+ * Splits a long code block cleanly across line boundaries so large snippets
+ * do not leave large empty gaps at the bottom of pages.
  */
-export function paginateAcademicReport(
+function trySplitCode(
+  block: Extract<RenderBlock, { kind: 'code' }>,
+  remainingHeight: number,
+  language: ReportLanguage,
+  densityScale: number,
+): [
+  Extract<RenderBlock, { kind: 'code' }>,
+  Extract<RenderBlock, { kind: 'code' }>,
+] | null {
+  const lines = block.content.split('\n')
+  if (lines.length < 8) return null
+  const codeFontPt = language === 'ar' ? 10.5 : 10
+  const lineH = codeFontPt * 1.45 * densityScale
+  const usableLines = Math.floor((remainingHeight - 32 * densityScale) / lineH)
+  if (usableLines < 4 || lines.length - usableLines < 3) return null
+
+  return [
+    {
+      ...block,
+      id: `${block.id}-a`,
+      content: lines.slice(0, usableLines).join('\n'),
+    },
+    {
+      ...block,
+      id: `${block.id}-b`,
+      content: lines.slice(usableLines).join('\n'),
+    },
+  ]
+}
+
+/**
+ * Builds the clean, unsplit flat list of RenderBlocks used for continuous native
+ * browser printing / vector PDF export and as the source queue for A4 pagination.
+ */
+export function buildContinuousRenderBlocks(
   content: ReportDocumentContent,
   uploadedImages: UploadedImageMap,
   language: ReportLanguage,
-  fontDensity: FontDensity = 'normal',
-): PaginatedReport {
-  const densityScale = FONT_DENSITY_MULTIPLIER[fontDensity]
-  const queue: RenderBlock[] = []
+): RenderBlock[] {
+  const blocks: RenderBlock[] = []
   let h1Count = 0
   let h2Count = 0
   let figureCount = 0
@@ -300,7 +389,7 @@ export function paginateAcademicReport(
       case 'h1':
         h1Count += 1
         h2Count = 0
-        queue.push({
+        blocks.push({
           kind: 'h1',
           id: `sec-h1-${h1Count}-${idx}`,
           number: `${h1Count}`,
@@ -310,7 +399,7 @@ export function paginateAcademicReport(
       case 'h2':
         if (h1Count === 0) h1Count = 1
         h2Count += 1
-        queue.push({
+        blocks.push({
           kind: 'h2',
           id: `sec-h2-${h1Count}-${h2Count}-${idx}`,
           number: `${h1Count}.${h2Count}`,
@@ -318,7 +407,7 @@ export function paginateAcademicReport(
         })
         break
       case 'paragraph':
-        queue.push({
+        blocks.push({
           kind: 'paragraph',
           id: `sec-p-${idx}`,
           text: section.text,
@@ -327,7 +416,7 @@ export function paginateAcademicReport(
         break
       case 'list':
         if (section.items.length > 0) {
-          queue.push({
+          blocks.push({
             kind: 'list',
             id: `sec-list-${idx}`,
             items: section.items,
@@ -336,7 +425,7 @@ export function paginateAcademicReport(
         break
       case 'table':
         if (section.headers.length > 0 || section.rows.length > 0) {
-          queue.push({
+          blocks.push({
             kind: 'table',
             id: `sec-table-${idx}`,
             headers: section.headers,
@@ -346,7 +435,7 @@ export function paginateAcademicReport(
         break
       case 'code':
         if (section.content.trim()) {
-          queue.push({
+          blocks.push({
             kind: 'code',
             id: `sec-code-${idx}`,
             language: section.language || 'text',
@@ -358,7 +447,7 @@ export function paginateAcademicReport(
         const uploaded = uploadedImages[section.id]
         if (uploaded && uploaded.dataUrl) {
           figureCount += 1
-          queue.push({
+          blocks.push({
             kind: 'image',
             id: `sec-img-${idx}`,
             imageId: section.id,
@@ -373,13 +462,13 @@ export function paginateAcademicReport(
   })
 
   if (content.references.length > 0) {
-    queue.push({
+    blocks.push({
       kind: 'referencesHeading',
       id: 'sec-references-heading',
       title: language === 'ar' ? 'المصادر' : 'References',
     })
     content.references.forEach((ref, idx) => {
-      queue.push({
+      blocks.push({
         kind: 'referenceItem',
         id: `sec-ref-${idx}`,
         index: idx + 1,
@@ -388,30 +477,89 @@ export function paginateAcademicReport(
     })
   }
 
+  return blocks
+}
+
+/**
+ * Converts unified ReportDocumentContent + uploaded optional images into
+ * discrete A4 body pages starting at Page 3, with 100% synchronized TOC page numbers.
+ * Guarantees zero orphaned headings (including cascading h1 -> h2 -> body) and splits
+ * oversized paragraphs, lists, tables, and code blocks evenly to eliminate bottom whitespace gaps.
+ */
+export function paginateAcademicReport(
+  content: ReportDocumentContent,
+  uploadedImages: UploadedImageMap,
+  language: ReportLanguage,
+  fontDensity: FontDensity = 'normal',
+): PaginatedReport {
+  const densityScale = FONT_DENSITY_MULTIPLIER[fontDensity]
+  const continuousBlocks = buildContinuousRenderBlocks(
+    content,
+    uploadedImages,
+    language,
+  )
+  const queue: RenderBlock[] = [...continuousBlocks]
+
   const bodyPages: PaginatedBodyPage[] = []
   const tocEntries: TocEntry[] = []
 
   if (queue.length === 0) {
-    return { bodyPages: [], tocEntries: [], totalPages: 2 }
+    return {
+      bodyPages: [],
+      continuousBlocks: [],
+      tocEntries: [],
+      totalPages: 2,
+    }
   }
 
   let currentPageNumber = 3
   let currentBlocks: RenderBlock[] = []
   let currentHeight = 0
 
-  const flushPage = () => {
-    if (currentBlocks.length > 0) {
-      bodyPages.push({
-        pageNumber: currentPageNumber,
-        blocks: currentBlocks,
-      })
-      currentPageNumber += 1
-      currentBlocks = []
-      currentHeight = 0
+  /**
+   * Flushes the current page. If any heading blocks were stranded at the tail of the
+   * page (and non-heading content precedes them), carries those trailing headings over
+   * to the top of the next page and updates their TOC page numbers accordingly.
+   */
+  const flushPage = (carryTrailingHeadings = true) => {
+    if (currentBlocks.length === 0) return
+
+    const carried: RenderBlock[] = []
+    if (carryTrailingHeadings) {
+      while (
+        currentBlocks.length > 0 &&
+        isHeadingBlock(currentBlocks[currentBlocks.length - 1])
+      ) {
+        const popped = currentBlocks.pop()
+        if (popped) carried.unshift(popped)
+      }
+      // If the entire page consisted ONLY of headings, keep them on the current page
+      if (currentBlocks.length === 0) {
+        currentBlocks = carried.splice(0, carried.length)
+      }
+    }
+
+    bodyPages.push({
+      pageNumber: currentPageNumber,
+      blocks: currentBlocks,
+    })
+    currentPageNumber += 1
+    currentBlocks = []
+    currentHeight = 0
+
+    for (const carriedHeading of carried) {
+      currentBlocks.push(carriedHeading)
+      currentHeight += estimateBlockHeight(carriedHeading, language, densityScale)
+      const tocId =
+        carriedHeading.kind === 'referencesHeading'
+          ? 'toc-references'
+          : `toc-${carriedHeading.id}`
+      const matchingToc = tocEntries.find((entry) => entry.id === tocId)
+      if (matchingToc) {
+        matchingToc.pageNumber = currentPageNumber
+      }
     }
   }
-
-  const minBodyAnchorHeight = 3 * getBodyLinePt(language) * densityScale
 
   let i = 0
   while (i < queue.length) {
@@ -420,7 +568,7 @@ export function paginateAcademicReport(
     const remaining = MAX_PAGE_HEIGHT - currentHeight
 
     if (isHeadingBlock(block)) {
-      // Look ahead across consecutive headings + at least 3 lines of the first content block
+      // Look ahead across consecutive headings + the exact minimum atomic height of the first body block
       let combinedNeed = blockHeight
       let lookIdx = i + 1
       while (lookIdx < queue.length && isHeadingBlock(queue[lookIdx])) {
@@ -429,15 +577,18 @@ export function paginateAcademicReport(
       }
       if (lookIdx < queue.length) {
         const anchorBlock = queue[lookIdx]
-        const anchorHeight = estimateBlockHeight(anchorBlock, language, densityScale)
-        combinedNeed += Math.min(minBodyAnchorHeight + 16 * densityScale, anchorHeight)
+        combinedNeed += getMinimumAnchorHeight(
+          anchorBlock,
+          language,
+          densityScale,
+        )
       }
 
       if (currentBlocks.length > 0 && combinedNeed > remaining) {
-        flushPage()
+        flushPage(true)
       }
     } else if (currentBlocks.length > 0 && blockHeight > remaining) {
-      // Try splitting large paragraphs, tables, or lists cleanly instead of leaving a big bottom gap
+      // Try splitting large paragraphs, tables, lists, or code blocks cleanly instead of leaving a bottom gap
       if (block.kind === 'paragraph') {
         const split = trySplitParagraph(block, remaining, language, densityScale)
         if (
@@ -465,9 +616,18 @@ export function paginateAcademicReport(
           queue.splice(i, 1, split[0], split[1])
           continue
         }
+      } else if (block.kind === 'code') {
+        const split = trySplitCode(block, remaining, language, densityScale)
+        if (
+          split &&
+          estimateBlockHeight(split[0], language, densityScale) <= remaining
+        ) {
+          queue.splice(i, 1, split[0], split[1])
+          continue
+        }
       }
 
-      flushPage()
+      flushPage(true)
     }
 
     currentBlocks.push(block)
@@ -503,8 +663,8 @@ export function paginateAcademicReport(
     i += 1
   }
 
-  flushPage()
+  flushPage(false)
 
   const totalPages = 2 + bodyPages.length
-  return { bodyPages, tocEntries, totalPages }
+  return { bodyPages, continuousBlocks, tocEntries, totalPages }
 }
