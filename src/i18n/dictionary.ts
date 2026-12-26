@@ -591,7 +591,7 @@ export const UI_DICTIONARY: Record<UiLanguage, UiDictionary> = {
       interiorThemes: {
         plain: 'Classic Plain',
         navy: 'Academic Navy',
-        emerald: 'Deep Emerald',
+        emerald: 'Academic Teal',
         burgundy: 'Academic Burgundy',
       },
       fontDensityLabel: 'Font Density',
@@ -892,7 +892,7 @@ export const UI_DICTIONARY: Record<UiLanguage, UiDictionary> = {
       interiorThemes: {
         plain: 'سادة كلاسيكي',
         navy: 'كحلي أكاديمي',
-        emerald: 'زمردي داكن',
+        emerald: 'أخضر بترولي أكاديمي',
         burgundy: 'عنابي أكاديمي',
       },
       fontDensityLabel: 'كثافة الخط',

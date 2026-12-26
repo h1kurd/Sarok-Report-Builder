@@ -46,7 +46,8 @@ ${STRICT_SCHEMA_BLOCK}
    - "code" فقط إذا كان الموضوع تقنياً أو برمجياً ويحتاج إلى مثال عملي.
 4. أضف مصادر ومراجع أكاديمية موثوقة ومصاغة بأسلوب علمي (مثل APA أو IEEE) داخل مصفوفة "references".
 ${imageRule}
-6. تأكد من صحة تنسيق JSON بالكامل (لا فواصل زائدة، وعلامات تنصيص مزدوجة صحيحة) ومن كتابة كل المحتوى النصي باللغة العربية.`
+6. التزم بتدفق دلالي نظيف لكل عنصر (كل عنوان "h1" أو "h2" يتبعه مباشرة نص أو فقرة متماسكة دون دمج أقسام طويلة في كتلة واحدة ودون تضمين وسوم HTML ثابتة الارتفاع أو فواصل صفحات يدوية).
+7. تأكد من صحة تنسيق JSON بالكامل (لا فواصل زائدة، وعلامات تنصيص مزدوجة صحيحة) ومن كتابة كل المحتوى النصي باللغة العربية.`
   }
 
   const resolvedTopic = topic || '[Enter Report Title / Topic Here]'
@@ -74,5 +75,6 @@ ${STRICT_SCHEMA_BLOCK}
    - Use "code" only if the topic is technical/computational and benefits from a concrete snippet.
 4. Populate "references" with realistic, properly formatted academic citations (APA or IEEE style).
 ${imageRule}
-6. Validate that the JSON is 100% syntactically valid (proper double quotes, escaped newlines inside strings, no trailing commas) and write all report text in English.`
+6. Keep every section clean, flat, and block-level so interior pages flow naturally during print pagination (always follow each "h1"/"h2" with cohesive paragraph blocks, never embed raw fixed-height HTML page wrappers or manual page breaks).
+7. Validate that the JSON is 100% syntactically valid (proper double quotes, escaped newlines inside strings, no trailing commas) and write all report text in English.`
 }

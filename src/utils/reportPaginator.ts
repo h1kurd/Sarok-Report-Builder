@@ -46,8 +46,8 @@ export interface PaginatedReport {
   totalPages: number
 }
 
-// Usable interior body budget in pt for A4 (841.9pt) - 44mm margins (124.7pt) - header/footer (~41pt) - body padding (~12pt) ≈ 664pt
-const MAX_PAGE_HEIGHT = 648
+// Usable interior body budget in pt for A4 (841.9pt) - 34mm margins (96.4pt) - header/footer (~40pt) - padding (~10pt) ≈ 695pt
+const MAX_PAGE_HEIGHT = 670
 
 function estimateTextLines(text: string, charsPerLine: number): number {
   const lines = text.split('\n')
@@ -59,12 +59,12 @@ function estimateTextLines(text: string, charsPerLine: number): number {
 }
 
 function getCharsPerLine(language: ReportLanguage, densityScale: number): number {
-  const baseChars = language === 'ar' ? 74 : 82
-  return Math.max(40, Math.round(baseChars / densityScale))
+  const baseChars = language === 'ar' ? 84 : 94
+  return Math.max(44, Math.round(baseChars / densityScale))
 }
 
 function getBodyLinePt(language: ReportLanguage): number {
-  return 12 * (language === 'ar' ? 1.7 : 1.5)
+  return 9.5 * (language === 'ar' ? 1.68 : 1.62)
 }
 
 function estimateTableRowHeight(
@@ -73,15 +73,15 @@ function estimateTableRowHeight(
   language: ReportLanguage,
   densityScale: number,
 ): number {
-  const tableFontPt = language === 'ar' ? 10.5 : 10
+  const tableFontPt = language === 'ar' ? 9 : 8.8
   const tableLinePt = tableFontPt * 1.45
   const charsPerLine = getCharsPerLine(language, densityScale)
-  const cellChars = Math.max(11, Math.floor((charsPerLine - 4) / colCount))
+  const cellChars = Math.max(12, Math.floor((charsPerLine - 4) / colCount))
   const maxLines = Math.max(
     1,
     ...row.map((cell) => estimateTextLines(cell, cellChars)),
   )
-  return (9.5 + maxLines * tableLinePt) * densityScale
+  return (8 + maxLines * tableLinePt) * densityScale
 }
 
 function estimateBlockHeight(
@@ -96,23 +96,23 @@ function estimateBlockHeight(
   let raw = 0
   switch (block.kind) {
     case 'h1':
-      raw = 14 + estimateTextLines(block.text, Math.round(50 / densityScale)) * 21.5
+      raw = 17 + estimateTextLines(block.text, Math.round(58 / densityScale)) * 18.5
       break
     case 'h2':
-      raw = 11.5 + estimateTextLines(block.text, Math.round(58 / densityScale)) * 18.5
+      raw = 14 + estimateTextLines(block.text, Math.round(68 / densityScale)) * 16.2
       break
     case 'paragraph': {
       const lines = estimateTextLines(
         block.text,
         block.callout ? charsPerLine - 8 : charsPerLine,
       )
-      raw = (block.callout ? 19 : 8.5) + lines * bodyLinePt
+      raw = (block.callout ? 17 : 6) + lines * bodyLinePt
       break
     }
     case 'list': {
-      raw = 8
+      raw = 6
       for (const item of block.items) {
-        raw += 3 + estimateTextLines(item, charsPerLine - 6) * bodyLinePt
+        raw += 2.5 + estimateTextLines(item, charsPerLine - 6) * bodyLinePt
       }
       break
     }
@@ -121,28 +121,28 @@ function estimateBlockHeight(
         1,
         block.headers.length || block.rows[0]?.length || 1,
       )
-      let total = 32 * densityScale
+      let total = 28 * densityScale
       for (const row of block.rows) {
         total += estimateTableRowHeight(row, colCount, language, densityScale)
       }
-      return total + 8 * densityScale
+      return total + 7 * densityScale
     }
     case 'code': {
-      const codeFontPt = isAr ? 10.5 : 10
+      const codeFontPt = isAr ? 9 : 8.8
       const codeLines = block.content.split('\n').length
-      raw = 30 + Math.min(codeLines, 32) * (codeFontPt * 1.45)
+      raw = 28 + Math.min(codeLines, 32) * (codeFontPt * 1.48)
       break
     }
     case 'image':
-      return 218
+      return 212
     case 'referencesHeading':
-      raw = 30
+      raw = 28
       break
     case 'referenceItem':
       raw =
-        6 +
+        5 +
         estimateTextLines(block.text, charsPerLine - 4) *
-          (11 * (isAr ? 1.65 : 1.5))
+          (9 * (isAr ? 1.68 : 1.62))
       break
   }
 

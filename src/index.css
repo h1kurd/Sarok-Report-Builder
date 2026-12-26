@@ -184,16 +184,18 @@
 }
 
 .font-cover-ar {
-  font-family: 'Amiri', 'Cairo', 'Times New Roman', serif;
+  font-family: 'Noto Naskh Arabic', 'Amiri', 'Times New Roman', serif;
 }
 
-/* Modern Interior Academic Typography */
+/* Hybrid Interior Academic Typography */
 .font-interior-en {
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  --heading-font: 'Times New Roman', Times, Georgia, serif;
 }
 
 .font-interior-ar {
-  font-family: 'Cairo', 'Noto Sans Arabic', system-ui, sans-serif;
+  font-family: 'Noto Sans Arabic', 'Cairo', system-ui, sans-serif;
+  --heading-font: 'Noto Naskh Arabic', 'Amiri', 'Times New Roman', serif;
 }
 
 /* Google Docs-Style Print Layout Canvas */
@@ -264,7 +266,10 @@
 
 /* Page 1: Exact Classic Minimalist Academic Cover Page (NEVER tinted or bordered) */
 .a4-page.cover-page {
-  padding: 26mm 24mm;
+  width: 210mm;
+  height: 297mm;
+  padding: 26mm 23mm 25mm 23mm;
+  box-sizing: border-box;
   background: #ffffff !important;
   color: #000000 !important;
   border: none !important;
@@ -304,13 +309,21 @@
 }
 
 .cover-title-text {
-  font-size: 26pt;
-  font-weight: 400;
+  font-size: 25pt;
+  font-weight: 700;
   line-height: 1.3;
   color: #000000;
   margin: 0;
   border: none;
   text-decoration: none;
+}
+
+.cover-subtitle-text {
+  margin-top: 8px;
+  font-size: 13pt;
+  font-weight: 400;
+  line-height: 1.45;
+  color: #1e293b;
 }
 
 .cover-metadata-block {
@@ -324,81 +337,92 @@
 
 /* ==========================================================
    PAGE 2+: INTERIOR COLOR THEMES & SMART PAGE FIT DENSITY
+   Default Palette: Dark Teal (#0f6e62 / #115e59), Slate (#1e293b), Tint (#f4f7f6 / #f8fafc)
    ========================================================== */
-.a4-page.interior-page,
+.interior-page,
 .mobile-interior-scope {
-  --int-accent: #111827;
-  --int-border: #374151;
-  --int-soft-border: #d1d5db;
-  --int-tint: #f3f4f6;
+  --int-accent: #0f6e62;
+  --int-border: #115e59;
+  --int-secondary: #1e293b;
+  --int-soft-border: #cbd5e1;
+  --int-tint: #f4f7f6;
+  --int-surface: #f8fafc;
   --density-scale: 1;
 }
 
-.a4-page.interior-page[data-interior-theme='plain'],
+.interior-page[data-interior-theme='emerald'],
+.mobile-interior-scope[data-interior-theme='emerald'] {
+  --int-accent: #0f6e62;
+  --int-border: #115e59;
+  --int-secondary: #1e293b;
+  --int-soft-border: #cbd5e1;
+  --int-tint: #f4f7f6;
+  --int-surface: #f8fafc;
+}
+
+.interior-page[data-interior-theme='plain'],
 .mobile-interior-scope[data-interior-theme='plain'] {
   --int-accent: #111827;
   --int-border: #374151;
+  --int-secondary: #1e293b;
   --int-soft-border: #d1d5db;
   --int-tint: #f3f4f6;
+  --int-surface: #f8fafc;
 }
 
-.a4-page.interior-page[data-interior-theme='navy'],
+.interior-page[data-interior-theme='navy'],
 .mobile-interior-scope[data-interior-theme='navy'] {
   --int-accent: #1e3a8a;
   --int-border: #1e3a8a;
-  --int-soft-border: #d1d5db;
+  --int-secondary: #1e293b;
+  --int-soft-border: #cbd5e1;
   --int-tint: #eff6ff;
+  --int-surface: #f8fafc;
 }
 
-.a4-page.interior-page[data-interior-theme='emerald'],
-.mobile-interior-scope[data-interior-theme='emerald'] {
-  --int-accent: #065f46;
-  --int-border: #065f46;
-  --int-soft-border: #d1d5db;
-  --int-tint: #ecfdf5;
-}
-
-.a4-page.interior-page[data-interior-theme='burgundy'],
+.interior-page[data-interior-theme='burgundy'],
 .mobile-interior-scope[data-interior-theme='burgundy'] {
   --int-accent: #7f1d1d;
   --int-border: #7f1d1d;
+  --int-secondary: #1e293b;
   --int-soft-border: #d1d5db;
   --int-tint: #fef2f2;
+  --int-surface: #f8fafc;
 }
 
-.a4-page.interior-page[data-density='compact'] {
+.interior-page[data-density='compact'] {
   --density-scale: 0.9;
 }
 
-.a4-page.interior-page[data-density='normal'] {
+.interior-page[data-density='normal'] {
   --density-scale: 1;
 }
 
-.a4-page.interior-page[data-density='relaxed'] {
+.interior-page[data-density='relaxed'] {
   --density-scale: 1.1;
 }
 
 .a4-page.interior-page {
-  padding: 22mm 20mm;
+  padding: 16mm 18mm 18mm 18mm;
   background: #ffffff !important;
-  color: #1f2937;
+  color: #1e293b;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  --body-line-height: 1.5;
-  --table-code-size: 10pt;
+  --body-line-height: 1.62;
+  --table-code-size: 8.8pt;
 }
 
-.a4-page.interior-page[lang='en'],
+.interior-page[lang='en'],
 .mobile-interior-scope[lang='en'] {
-  --body-line-height: 1.5;
-  --table-code-size: 10pt;
+  --body-line-height: 1.62;
+  --table-code-size: 8.8pt;
 }
 
-.a4-page.interior-page[lang='ar'],
+.interior-page[lang='ar'],
 .mobile-interior-scope[lang='ar'] {
-  --body-line-height: 1.7;
-  --table-code-size: 10.5pt;
+  --body-line-height: 1.68;
+  --table-code-size: 9pt;
 }
 
 .interior-running-header {
@@ -406,13 +430,14 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 16px;
-  padding-bottom: 8px;
-  border-bottom: 2px solid var(--int-accent);
+  padding-bottom: 6px;
+  border-bottom: 1.4px solid var(--int-accent);
   flex-shrink: 0;
 }
 
 .interior-running-header-title {
   color: var(--int-accent);
+  font-family: var(--heading-font);
 }
 
 .interior-running-footer {
@@ -420,10 +445,10 @@
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  padding-top: 8px;
+  padding-top: 6px;
   border-top: 1px solid var(--int-soft-border);
-  font-size: 9.5pt;
-  color: #6b7280;
+  font-size: 8.5pt;
+  color: #64748b;
   flex-shrink: 0;
 }
 
@@ -438,15 +463,16 @@
 .toc-leader {
   flex: 1;
   min-width: 16px;
-  border-bottom: 1.5px dotted #9ca3af;
+  border-bottom: 1.4px dotted #94a3b8;
   transform: translateY(-3px);
 }
 
 .toc-accent {
   color: var(--int-accent);
+  font-family: var(--heading-font);
 }
 
-/* Page 3+: International APA/IEEE Academic Body Typography (Normal 1.0x, Compact 0.9x, Relaxed 1.1x) */
+/* Page 2+: Hybrid Academic Interior Typography */
 .report-body-content {
   display: block;
   overflow: hidden;
@@ -471,15 +497,18 @@
 .report-h2,
 .report-references-heading,
 .section-title {
+  font-family: var(--heading-font);
   break-after: avoid;
   page-break-after: avoid;
 }
 
 .report-h1 {
-  margin: calc(9pt * var(--density-scale)) 0 calc(4.5pt * var(--density-scale)) 0;
-  padding-inline-start: 10px;
-  border-inline-start: 4px solid var(--int-border);
-  font-size: calc(16pt * var(--density-scale));
+  margin: calc(12px * var(--density-scale)) 0 calc(6px * var(--density-scale)) 0;
+  padding-bottom: 3px;
+  padding-inline-start: 9px;
+  border-bottom: 1.4px solid var(--int-border);
+  border-inline-start: 3.5px solid var(--int-border);
+  font-size: calc(13.5pt * var(--density-scale));
   font-weight: 700;
   line-height: 1.35;
   color: var(--int-accent);
@@ -495,11 +524,13 @@
 }
 
 .report-h2 {
-  margin: calc(7.5pt * var(--density-scale)) 0 calc(3.5pt * var(--density-scale)) 0;
-  font-size: calc(13.5pt * var(--density-scale));
-  font-weight: 600;
+  margin: calc(10px * var(--density-scale)) 0 calc(5px * var(--density-scale)) 0;
+  padding-bottom: 2px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: calc(11.5pt * var(--density-scale));
+  font-weight: 700;
   line-height: 1.4;
-  color: var(--int-accent);
+  color: var(--int-secondary);
   break-after: avoid;
   page-break-after: avoid;
 }
@@ -508,25 +539,27 @@
 .report-paragraph {
   orphans: 3;
   widows: 3;
+  text-align: justify;
+  margin-bottom: 7px;
 }
 
 .report-paragraph {
-  margin: 0 0 calc(8.5pt * var(--density-scale)) 0;
-  font-size: calc(12pt * var(--density-scale));
+  margin: 0 0 calc(7px * var(--density-scale)) 0;
+  font-size: calc(9.5pt * var(--density-scale));
   line-height: var(--body-line-height);
-  color: #1f2937;
+  color: #1e293b;
   text-align: justify;
   orphans: 3;
   widows: 3;
 }
 
 .report-callout {
-  margin: calc(6pt * var(--density-scale)) 0 calc(8pt * var(--density-scale)) 0;
-  padding: calc(8px * var(--density-scale)) 14px;
+  margin: calc(7px * var(--density-scale)) 0 calc(9px * var(--density-scale)) 0;
+  padding: calc(7px * var(--density-scale)) 12px;
   background-color: var(--int-tint);
   border-inline-start: 3.5px solid var(--int-border);
-  border-radius: 6px;
-  font-size: calc(11.5pt * var(--density-scale));
+  border-radius: 5px;
+  font-size: calc(9.3pt * var(--density-scale));
   line-height: var(--body-line-height);
   color: #1e293b;
   text-align: justify;
@@ -535,25 +568,25 @@
 }
 
 .report-list {
-  margin: 0 0 calc(8pt * var(--density-scale)) 0;
-  padding-inline-start: 22px;
+  margin: 0 0 calc(7px * var(--density-scale)) 0;
+  padding-inline-start: 20px;
   list-style-type: disc;
-  font-size: calc(12pt * var(--density-scale));
+  font-size: calc(9.5pt * var(--density-scale));
   line-height: var(--body-line-height);
-  color: #1f2937;
+  color: #1e293b;
   text-align: justify;
   break-inside: auto;
   page-break-inside: auto;
 }
 
 .report-list li {
-  margin-bottom: calc(3pt * var(--density-scale));
+  margin-bottom: calc(3px * var(--density-scale));
   break-inside: avoid;
   page-break-inside: avoid;
 }
 
 .report-table-wrap {
-  margin: calc(6pt * var(--density-scale)) 0 calc(8pt * var(--density-scale)) 0;
+  margin: calc(7px * var(--density-scale)) 0 calc(9px * var(--density-scale)) 0;
   break-inside: auto;
   page-break-inside: auto;
 }
@@ -582,13 +615,13 @@
   color: #ffffff;
   font-weight: 600;
   text-align: start;
-  padding: calc(6px * var(--density-scale)) 10px;
+  padding: calc(5.5px * var(--density-scale)) 9px;
   border: 1px solid var(--int-accent);
 }
 
 .report-table tbody td {
-  padding: calc(5.5px * var(--density-scale)) 10px;
-  color: #1f2937;
+  padding: calc(5px * var(--density-scale)) 9px;
+  color: #1e293b;
   border: 1px solid var(--int-soft-border);
   vertical-align: top;
 }
@@ -597,50 +630,65 @@
   background-color: var(--int-tint);
 }
 
-/* Always-LTR Code Block (even in Arabic RTL reports) */
+/* Always-LTR Code & Equation Blocks (even in Arabic/Kurdish RTL reports) */
 .report-code-block {
   direction: ltr;
+  unicode-bidi: embed;
   text-align: left;
-  margin: calc(6pt * var(--density-scale)) 0 calc(8pt * var(--density-scale)) 0;
+  margin: calc(7px * var(--density-scale)) 0 calc(9px * var(--density-scale)) 0;
   border: 1px solid #cbd5e1;
   border-left: 3.5px solid var(--int-border);
-  border-radius: 6px;
-  background-color: #f8fafc;
+  border-radius: 5px;
+  background-color: var(--int-surface);
   overflow: hidden;
-  break-inside: auto;
-  page-break-inside: auto;
+  break-inside: avoid;
+  page-break-inside: avoid;
 }
 
 .report-code-header {
   background-color: #e2e8f0;
-  color: #334155;
+  color: #1e293b;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 8.5pt;
+  font-size: 8pt;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  padding: 4px 10px;
+  padding: 3.5px 10px;
   break-after: avoid;
   page-break-after: avoid;
 }
 
+.report-code-pre,
+.a4-page code,
+.a4-page pre,
+.math,
+.equation {
+  direction: ltr;
+  unicode-bidi: embed;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
 .report-code-pre {
   margin: 0;
-  padding: calc(7px * var(--density-scale)) 12px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  padding: calc(7px * var(--density-scale)) 11px;
   font-size: calc(var(--table-code-size) * var(--density-scale));
-  line-height: 1.45;
+  line-height: 1.48;
   color: #0f172a;
   white-space: pre-wrap;
   word-break: break-word;
   overflow-x: hidden;
 }
 
-.report-figure {
-  margin: calc(7pt * var(--density-scale)) auto calc(8pt * var(--density-scale)) auto;
-  text-align: center;
+.report-figure,
+.a4-page figure,
+.a4-page svg {
   break-inside: avoid;
   page-break-inside: avoid;
+}
+
+.report-figure {
+  margin: calc(8px * var(--density-scale)) auto calc(9px * var(--density-scale)) auto;
+  text-align: center;
 }
 
 .report-figure-img {
@@ -649,7 +697,8 @@
   max-width: 88%;
   max-height: 62mm;
   object-fit: contain;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--int-soft-border);
+  border-top: 2px solid var(--int-accent);
   border-radius: 4px;
   background: #ffffff;
   padding: 3px;
@@ -658,23 +707,23 @@
 }
 
 .report-figure-caption {
-  margin-top: 5px;
-  font-size: calc(10pt * var(--density-scale));
-  color: #4b5563;
+  margin-top: 4px;
+  font-size: calc(8.8pt * var(--density-scale));
+  color: #475569;
   line-height: 1.45;
   break-before: avoid;
   page-break-before: avoid;
 }
 
 .report-references-heading {
-  margin-top: calc(9pt * var(--density-scale));
+  margin-top: calc(12px * var(--density-scale));
 }
 
 .report-reference-item {
-  margin: 0 0 calc(6pt * var(--density-scale)) 0;
-  font-size: calc(11pt * var(--density-scale));
+  margin: 0 0 calc(6px * var(--density-scale)) 0;
+  font-size: calc(9pt * var(--density-scale));
   line-height: var(--body-line-height);
-  color: #374151;
+  color: #334155;
   text-align: justify;
   orphans: 3;
   widows: 3;
@@ -690,20 +739,16 @@
 }
 
 /* ==========================================================
-   STRICT PRINT-TO-PDF RULES (@media print)
+   HYBRID PRINT ARCHITECTURE (@page + @media print)
+   Page 1 Cover: Full A4 fixed (margin: 0, break-after: page)
+   Page 2+ Interior: Free-flowing natural A4 pagination
    ========================================================== */
 @page {
   size: A4 portrait;
-  margin: 22mm 20mm;
+  margin: 16mm 18mm 18mm 18mm;
 }
 
-@page cover {
-  size: A4 portrait;
-  margin: 0;
-}
-
-@page toc {
-  size: A4 portrait;
+@page :first {
   margin: 0;
 }
 
@@ -713,7 +758,7 @@
     print-color-adjust: exact !important;
   }
 
-  /* Clear Chromium pagination blockers (flex/grid/overflow:hidden/fixed heights) on all wrappers */
+  /* Clear ALL Chromium pagination blockers (flex/grid/overflow:hidden/fixed heights) on main wrappers */
   html,
   body,
   #root,
@@ -726,7 +771,8 @@
   .scaled-page-frame,
   .scaled-page-inner,
   .print-source-host,
-  .print-only-continuous-body {
+  .print-only-continuous-body,
+  .hybrid-interior-flow {
     display: block !important;
     overflow: visible !important;
     height: auto !important;
@@ -752,17 +798,13 @@
   }
 
   .no-print,
+  .print-toolbar,
   .screen-body-slot {
     display: none !important;
   }
 
-  .scaled-page-inner {
-    left: auto !important;
-  }
-
-  /* Cover Page: ONLY element that keeps exact A4 fixed height on dedicated Page 1 */
+  /* Cover Page (Page 1 ONLY): Full A4 fixed height using @page :first { margin: 0; } */
   .a4-page.cover-page {
-    page: cover;
     display: flex !important;
     flex-direction: column !important;
     justify-content: space-between !important;
@@ -770,7 +812,8 @@
     min-width: 210mm !important;
     height: 297mm !important;
     min-height: 297mm !important;
-    padding: 26mm 24mm !important;
+    padding: 26mm 23mm 25mm 23mm !important;
+    box-sizing: border-box !important;
     margin: 0 !important;
     box-shadow: none !important;
     overflow: hidden !important;
@@ -778,27 +821,28 @@
     page-break-after: always !important;
   }
 
-  /* Table of Contents: Block flow, no fixed height, dedicated page before flowing body */
+  /* Table of Contents (Page 2): Free-flowing block, no fixed height, uses @page interior margins */
   .a4-page.toc-page {
-    page: toc;
     display: block !important;
     overflow: visible !important;
-    width: 210mm !important;
+    width: 100% !important;
     min-width: 0 !important;
     height: auto !important;
     min-height: 0 !important;
-    padding: 22mm 20mm !important;
+    max-height: none !important;
+    padding: 0 !important;
     margin: 0 !important;
     box-shadow: none !important;
     break-after: page !important;
     page-break-after: always !important;
   }
 
+  .a4-page.toc-page .interior-running-header,
   .a4-page.toc-page .interior-running-footer {
     display: none !important;
   }
 
-  /* Interior Body Pages: Pure block flow, visible overflow, zero fixed height */
+  /* Interior Body Pages (Page 2+): Natural free-flowing block pagination, zero fixed height */
   .a4-page.body-page,
   .print-continuous-body {
     width: 100% !important;
@@ -846,7 +890,7 @@
     page-break-after: avoid !important;
   }
 
-  /* Keep heading + its single immediately following first paragraph together */
+  /* Keep heading + its single immediately following first compact paragraph together */
   .heading-keep-with-next {
     display: block !important;
     overflow: visible !important;
@@ -860,24 +904,26 @@
   .report-reference-item {
     orphans: 3 !important;
     widows: 3 !important;
+    text-align: justify !important;
+    margin-bottom: 7px !important;
   }
 
   /* Keep break-inside: avoid ONLY on small indivisible elements */
-  img,
+  .report-callout,
   figure,
+  svg,
+  img,
   .report-figure,
+  .report-code-block,
   tr,
-  .report-table tr,
-  .report-callout {
+  .report-table tr {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
 
-  /* Allow large containers, tables, lists, and code blocks to flow naturally without clipping */
+  /* Allow large multi-paragraph sections, tables, and lists to flow smoothly */
   .report-table-wrap,
-  .report-table,
-  .report-list,
-  .report-code-block {
+  .report-list {
     display: block !important;
     overflow: visible !important;
     break-inside: auto !important;
@@ -886,6 +932,9 @@
 
   .report-table {
     display: table !important;
+    overflow: visible !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
   }
 
   .report-table thead {

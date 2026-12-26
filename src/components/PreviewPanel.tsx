@@ -59,7 +59,7 @@ const MIN_ZOOM = 0.3
 const MAX_ZOOM = 1.5
 const ZOOM_STEP = 0.1
 
-const THEME_ORDER: InteriorTheme[] = ['plain', 'navy', 'emerald', 'burgundy']
+const THEME_ORDER: InteriorTheme[] = ['emerald', 'plain', 'navy', 'burgundy']
 const DENSITY_ORDER: FontDensity[] = ['compact', 'normal', 'relaxed']
 
 export function PreviewPanel({
@@ -173,14 +173,14 @@ export function PreviewPanel({
     )
   }
 
-  // Unsplit continuous print elements (Cover + TOC + single continuous body) for native Vector Print
+  // Unsplit continuous print elements (Cover + TOC + single free-flowing interior) for Hybrid Print
   const collectVectorPrintElements = (): HTMLElement[] => {
     const root = a4SourceRootRef.current
     if (!root) return []
     const cover = root.querySelector<HTMLElement>('.a4-page.cover-page')
     const toc = root.querySelector<HTMLElement>('.a4-page.toc-page')
     const continuousBody = root.querySelector<HTMLElement>(
-      '.a4-page.print-continuous-body',
+      '.print-continuous-body',
     )
     return [cover, toc, continuousBody].filter(
       (el): el is HTMLElement => el !== null,

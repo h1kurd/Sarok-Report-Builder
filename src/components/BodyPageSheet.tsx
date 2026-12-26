@@ -285,9 +285,10 @@ export function BodyPageSheet({
 }
 
 /**
- * Unsplit, continuous block-level body rendered ONLY during native browser print
- * and standalone Print / Vector PDF export so Chromium paginates cleanly with zero
- * artificial paragraph splits, zero flex/overflow blockers, and zero detached headings.
+ * Unsplit, free-flowing semantic block-level interior container rendered ONLY during
+ * native browser print and Hybrid Print / Save as PDF export (Page 2 onward).
+ * Avoids rigid fixed-height .a4-page wrappers so Chromium paginates smoothly with
+ * zero detached headings and zero large bottom whitespace gaps.
  */
 export function ContinuousPrintBody({
   blocks,
@@ -309,7 +310,7 @@ export function ContinuousPrintBody({
       lang={language}
       data-interior-theme={interiorTheme}
       data-density={fontDensity}
-      className={`a4-page interior-page body-page print-continuous-body ${interiorFontClass}`}
+      className={`interior-page print-continuous-body hybrid-interior-flow ${interiorFontClass}`}
     >
       <div className="report-body-content">
         {renderGroupedReportBlocks(blocks, rt)}
