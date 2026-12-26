@@ -185,12 +185,77 @@ export function openVectorPrintView(
     ${styleFragments.join('\n    ')}
     <style>
       body { margin: 0; padding: 16px; background: #e5e7eb; }
-      @page { size: A4 portrait; margin: 0; }
+      @page { size: A4 portrait; margin: 22mm 20mm; }
+      @page cover { size: A4 portrait; margin: 0; }
+      @page toc { size: A4 portrait; margin: 0; }
       @media print {
         * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         body { margin: 0 !important; padding: 0 !important; background: #ffffff !important; }
-        .a4-page { margin: 0 !important; box-shadow: none !important; break-after: page; page-break-after: always; }
-        .a4-page:last-of-type { break-after: auto; page-break-after: auto; }
+        .a4-page.cover-page {
+          page: cover;
+          width: 210mm !important;
+          min-width: 210mm !important;
+          height: 297mm !important;
+          padding: 26mm 24mm !important;
+          margin: 0 !important;
+          box-shadow: none !important;
+          break-after: page !important;
+          page-break-after: always !important;
+        }
+        .a4-page.toc-page {
+          page: toc;
+          width: 210mm !important;
+          min-width: 210mm !important;
+          height: auto !important;
+          min-height: 297mm !important;
+          padding: 22mm 20mm !important;
+          margin: 0 !important;
+          box-shadow: none !important;
+          overflow: visible !important;
+          break-after: page !important;
+          page-break-after: always !important;
+        }
+        .a4-page.body-page {
+          width: 100% !important;
+          min-width: 0 !important;
+          height: auto !important;
+          min-height: 0 !important;
+          padding: 0 !important;
+          margin: 0 !important;
+          display: block !important;
+          overflow: visible !important;
+          box-shadow: none !important;
+          break-after: auto !important;
+          page-break-after: auto !important;
+          break-inside: auto !important;
+          page-break-inside: auto !important;
+        }
+        .a4-page.body-page .interior-running-header,
+        .a4-page.body-page .interior-running-footer {
+          display: none !important;
+        }
+        .report-body-content {
+          overflow: visible !important;
+          padding: 0 !important;
+          break-inside: auto !important;
+          page-break-inside: auto !important;
+        }
+        h1, h2, h3, h4, .report-h1, .report-h2, .report-references-heading, .section-title {
+          break-after: avoid !important;
+          page-break-after: avoid !important;
+        }
+        p, .report-paragraph, .report-reference-item {
+          orphans: 3 !important;
+          widows: 3 !important;
+        }
+        img, figure, .report-figure, tr, .report-table tr, .report-callout {
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
+        }
+        .report-table-wrap, .report-table, .report-list, .report-code-block {
+          break-inside: auto !important;
+          page-break-inside: auto !important;
+        }
       }
     </style>
   </head>

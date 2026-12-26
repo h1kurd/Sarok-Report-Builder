@@ -44,7 +44,7 @@ export function TocPageSheet({
       lang={language}
       data-interior-theme={interiorTheme}
       data-density={fontDensity}
-      className={`a4-page interior-page ${interiorFontClass}`}
+      className={`a4-page interior-page toc-page ${interiorFontClass}`}
     >
       {/* Top Running Header */}
       <header className="interior-running-header">

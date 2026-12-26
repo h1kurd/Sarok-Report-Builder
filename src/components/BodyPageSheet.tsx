@@ -167,7 +167,7 @@ export function BodyPageSheet({
       lang={language}
       data-interior-theme={interiorTheme}
       data-density={fontDensity}
-      className={`a4-page interior-page ${interiorFontClass}`}
+      className={`a4-page interior-page body-page ${interiorFontClass}`}
     >
       {/* Top Running Header */}
       <header className="interior-running-header">
@@ -182,7 +182,7 @@ export function BodyPageSheet({
       </header>
 
       {/* Body Content */}
-      <div className="report-body-content flex-1 py-4">
+      <div className="report-body-content flex-1 py-2.5">
         {page.blocks.map((block) => renderBlock(block))}
       </div>
 
